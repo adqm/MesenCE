@@ -12,6 +12,7 @@ namespace Mesen.Config
 	public partial class IntegrationConfig : BaseConfig<IntegrationConfig>
 	{
 		[ObservableProperty] public partial bool AutoLoadDbgFiles { get; set; } = true;
+		[ObservableProperty] public partial bool AutoLoadRgbdsListingFiles { get; set; } = true;
 		[ObservableProperty] public partial bool AutoLoadMlbFiles { get; set; } = true;
 		[ObservableProperty] public partial bool AutoLoadCdlFiles { get; set; } = false;
 		[ObservableProperty] public partial bool AutoLoadSymFiles { get; set; } = true;

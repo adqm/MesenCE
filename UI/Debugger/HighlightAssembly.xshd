@@ -16,9 +16,9 @@
 		</Rule>
 
 		<Rule color="Label">
-			\b[@_a-zA-Z]+[@_a-zA-Z0-9]*\b
+			\b[@_a-zA-Z]+[@_a-zA-Z0-9.]*\b
 		</Rule>
-		
+
 		<Rule color="NumberLiteral">
 			(\#\$[0-9a-fA-F]+)|
 			(\#\-{0,1}[0-9]+)|

@@ -70,6 +70,13 @@ namespace Mesen.Debugger.Utilities
 				}
 			}
 
+            if (SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadRgbdsListingFiles){
+                string? listingPath = GetMatchingFile(FileDialogHelper.RgbdsListingExt);
+                if (listingPath != null) {
+                    LoadRgbdsListingFile(listingPath, false);
+                }
+            }
+
 			if(SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadSymFiles) {
 				string? symPath = GetMatchingFile(FileDialogHelper.SymFileExt);
 				if(symPath != null) {
@@ -130,6 +137,13 @@ namespace Mesen.Debugger.Utilities
 				SymbolProvider = DbgImporter.Import(_romInfo.Format, path, ConfigManager.Config.Debug.Integration.ImportComments, showResult);
 			}
 		}
+
+        public static void LoadRgbdsListingFile(string path, bool showResult) {
+            if (File.Exists(path) && Path.GetExtension(path.ToLower()) == "." + FileDialogHelper.RgbdsListingExt){
+                ResetLabels();
+                SymbolProvider = DbgImporter.Import(_romInfo.Format, path, ConfigManager.Config.Debug.Integration.ImportComments, showResult);
+            }
+        }
 
 		public static void LoadElfFile(string path, bool showResult)
 		{
@@ -225,6 +239,7 @@ namespace Mesen.Debugger.Utilities
 
 			switch(Path.GetExtension(filename).ToLower().Substring(1)) {
 				case FileDialogHelper.DbgFileExt: LoadDbgSymbolFile(filename, showResult); break;
+				case FileDialogHelper.RgbdsListingExt: LoadRgbdsListingFile(filename, showResult); break;
 				case FileDialogHelper.SymFileExt: LoadSymFile(filename, showResult); break;
 				case FileDialogHelper.CdbFileExt: LoadCdbFile(filename, showResult); break;
 				case FileDialogHelper.ElfFileExt: LoadElfFile(filename, showResult); break;

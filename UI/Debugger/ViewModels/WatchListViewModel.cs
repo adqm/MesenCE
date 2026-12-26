@@ -21,7 +21,7 @@ namespace Mesen.Debugger.ViewModels
 {
 	public partial class WatchListViewModel : DisposableViewModel, IToolHelpTooltip
 	{
-		private static Regex _watchAddressOrLabel = new Regex(@"^(\[|{)(\s*((\$[0-9A-Fa-f]+)|(\d+)|([@_a-zA-Z0-9]+)))\s*[,]{0,1}\d*\s*(\]|})$", RegexOptions.Compiled);
+		private static Regex _watchAddressOrLabel = new Regex(@"^(\[|{)(\s*((\$[0-9A-Fa-f]+)|(\d+)|([@_a-zA-Z0-9.]+)))\s*[,]{0,1}\d*\s*(\]|})$", RegexOptions.Compiled);
 
 		[ObservableProperty] public partial MesenList<WatchValueInfo> WatchEntries { get; private set; } = new();
 		[ObservableProperty] public partial SelectionModel<WatchValueInfo> Selection { get; set; } = new() { SingleSelect = false };

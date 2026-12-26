@@ -17,7 +17,7 @@ namespace Mesen.Debugger
 		public delegate void WatchChangedEventHandler(bool resetSelection);
 
 		public static Regex FormatSuffixRegex = new Regex(@"^(.*),\s*([B|H|S|U])([\d]){0,1}$", RegexOptions.Compiled);
-		private static Regex _arrayWatchRegex = new Regex(@"\[((\$[0-9A-Fa-f]+)|(\d+)|([@_a-zA-Z0-9]+))\s*,\s*(\d+)\]", RegexOptions.Compiled);
+		private static Regex _arrayWatchRegex = new Regex(@"\[((\$[0-9A-Fa-f]+)|(\d+)|([@_a-zA-Z0-9.]+))\s*,\s*(\d+)\]", RegexOptions.Compiled);
 
 		public event WatchChangedEventHandler? WatchChanged;
 

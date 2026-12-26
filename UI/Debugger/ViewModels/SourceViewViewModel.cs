@@ -58,7 +58,7 @@ public partial class SourceViewViewModel : DisposableViewModel, ISelectableModel
 		SymbolProvider = symbolProvider;
 		StyleProvider = new SourceViewStyleProvider(cpuType, this);
 
-		SourceFiles = SymbolProvider.SourceFiles.Where(f => f.Data.Length > 0 && !f.Name.EndsWith(".chr", StringComparison.OrdinalIgnoreCase)).ToList();
+		SourceFiles = SymbolProvider.SourceFiles.Where(f => f.Data.Length > 0 && !f.Name.EndsWith(".chr", StringComparison.OrdinalIgnoreCase)).DistinctBy(f => f.Name).ToList();
 		SourceFiles.Sort((a, b) => {
 			int result = a.IsAssembly.CompareTo(b.IsAssembly);
 			if(result != 0) {

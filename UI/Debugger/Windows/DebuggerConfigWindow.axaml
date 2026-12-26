@@ -27,7 +27,7 @@
 				<Button MinWidth="70" HorizontalContentAlignment="Center" Click="Cancel_OnClick" Content="{l:Translate btnCancel}" />
 			</StackPanel>
 		</Panel>
-		
+
 		<TabControl TabStripPlacement="Left" Background="#20888888" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" Padding="0">
 			<TabItem>
 				<TabItem.Header>
@@ -48,14 +48,14 @@
 							Content="{l:Translate chkDisableDefaultLabels}"
 						/>
 					</c:OptionSection>
-					
+
 					<c:OptionSection Header="{l:Translate lblDisassemblySettings}">
 						<CheckBox
 							IsChecked="{Binding Debugger.KeepActiveStatementInCenter}"
 							Content="{l:Translate chkKeepActiveStatementInCenter}"
 						/>
 					</c:OptionSection>
-					
+
 					<c:OptionSection Header="{l:Translate lblCopyCodeSettings}">
 						<CheckBox
 							IsChecked="{Binding Debugger.CopyAddresses}"
@@ -99,7 +99,7 @@
 					<c:OptionSection Header="{l:Translate lblDisplaySettings}">
 						<CheckBox IsChecked="{Binding Script.ShowLineNumbers}" Content="{l:Translate chkShowLineNumbers}" />
 					</c:OptionSection>
-					
+
 					<c:OptionSection Header="{l:Translate lblRestrictions}">
 						<StackPanel Orientation="Horizontal">
 							<TextBlock Text="{l:Translate lblMaxExecutionTime}" />
@@ -126,7 +126,7 @@
 					<Rectangle Fill="{StaticResource MesenGrayBorderColor}" Height="1" />
 				</TabItem.Header>
 			</TabItem>
-			
+
 			<TabItem>
 				<TabItem.Header>
 					<StackPanel Orientation="Horizontal">
@@ -146,7 +146,7 @@
 
 							<TextBlock Text="{l:Translate lblAssemblerFont}" Grid.Row="2" />
 							<v:FontOptionsView Grid.Column="1" Grid.Row="2" DataContext="{Binding Fonts.AssemblerFont}" />
-							
+
 							<TextBlock Text="{l:Translate lblScriptWindowFont}" Grid.Row="3" />
 							<v:FontOptionsView Grid.Column="1" Grid.Row="3" DataContext="{Binding Fonts.ScriptWindowFont}" />
 
@@ -208,6 +208,10 @@
 							<CheckBox
 								IsChecked="{Binding Integration.AutoLoadDbgFiles}"
 								Content="{l:Translate chkAutoLoadDbgFiles}"
+							/>
+							<CheckBox
+								IsChecked="{Binding Integration.AutoLoadRgbdsListingFiles}"
+								Content="{l:Translate chkAutoLoadRgbdsListingFiles}"
 							/>
 							<CheckBox
 								IsChecked="{Binding Integration.AutoLoadSymFiles}"

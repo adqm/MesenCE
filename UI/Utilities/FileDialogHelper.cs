@@ -31,6 +31,7 @@ namespace Mesen.Utilities
 		public const string IpsExt = "ips";
 		public const string CdlExt = "cdl";
 		public const string DbgFileExt = "dbg";
+		public const string RgbdsListingExt = "rgbdbg";
 		public const string ElfFileExt = "elf";
 		public const string SymFileExt = "sym";
 		public const string CdbFileExt = "cdb";
@@ -78,7 +79,7 @@ namespace Mesen.Utilities
 					} else if(ext == FileDialogHelper.FirmwareExt) {
 						filter.Add(new FilePickerFileType("All firmware files") { Patterns = new List<string>() { "*.sfc", "*.pce", "*.nes", "*.bin", "*.rom", "*.col", "*.sms", "*.gg", "*.gba", "*.ws", "*.wsc" } });
 					} else if(ext == FileDialogHelper.LabelFileExt) {
-						filter.Add(new FilePickerFileType("All label files") { Patterns = new List<string>() { "*.mlb", "*.sym", "*.dbg", "*.fns", "*.elf", "*.cdb" } });
+						filter.Add(new FilePickerFileType("All label files") { Patterns = new List<string>() { "*.mlb", "*.sym", "*.dbg", "*.fns", "*.elf", "*.cdb", "*.rgbdbg" } });
 					} else if(ext == FileDialogHelper.MovieFileExt) {
 						filter.Add(new FilePickerFileType("All movies files") { Patterns = new List<string>() { "*.mmo", "*.bk2", "*.gbmv" } });
 					} else {

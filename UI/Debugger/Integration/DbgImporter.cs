@@ -359,6 +359,12 @@ namespace Mesen.Debugger.Integration
 			return false;
 		}
 
+        private void LoadRawText(string row) {
+            FileInfo file = _files[_files.Count - 1];
+            file.Text.Add(row.Substring(5));
+            file.IsFileMissing = false;
+        }
+
 		private bool LoadLines(string row)
 		{
 			int? id = null;
@@ -916,10 +922,16 @@ namespace Mesen.Debugger.Integration
 
 		public static DbgImporter? Import(RomFormat romFormat, string path, bool importComments, bool showResult)
 		{
+            string firstRow = File.ReadLines(path).FirstOrDefault("");
+            if (firstRow.StartsWith("rgbdbg") && firstRow != "rgbdbg\tversion=1") {
+                return null;
+            }
+
 			DbgImporter? importer = romFormat switch {
 				RomFormat.Sfc => new SnesDbgImporter(romFormat),
 				RomFormat.iNes or RomFormat.Nsf or RomFormat.VsSystem or RomFormat.VsDualSystem or RomFormat.Fds => new NesDbgImporter(romFormat),
 				RomFormat.Pce or RomFormat.PceHes => new PceDbgImporter(romFormat),
+                RomFormat.Gb => new GbDbgImporter(romFormat),
 				_ => null
 			};
 
@@ -948,6 +960,7 @@ namespace Mesen.Debugger.Integration
 						case "csy": LoadCSymbols(row); break;
 						case "sco": LoadScopes(row); break;
 						case "fil": LoadFiles(row, basePath); break;
+                        case "tex": LoadRawText(row); break;
 						case "seg": LoadSegments(row); break;
 					}
 				} catch {
@@ -1057,7 +1070,8 @@ namespace Mesen.Debugger.Integration
 			public int ID { get; }
 			public string Name { get; }
 			public bool IsAssembly { get; }
-			public bool IsFileMissing { get; private set; }
+			public bool IsFileMissing { get; set; }
+            public List<string> Text {get;} = new List<string>();
 			public SourceFileInfo SourceFile { get; }
 
 			private string[]? _data = null;
@@ -1068,6 +1082,8 @@ namespace Mesen.Debugger.Integration
 				{
 					if(_data != null) {
 						return _data;
+                    } else if(Text.Count > 0) {
+                        _data = Text.ToArray();
 					} else if(_sourceFile == null || !File.Exists(_sourceFile)) {
 						_data = Array.Empty<string>();
 					} else {
