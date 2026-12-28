@@ -157,7 +157,8 @@ public partial class SourceViewViewModel : DisposableViewModel, ISelectableModel
 			Flags = LineFlags.VerifiedCode | (!showLineAddress ? LineFlags.Empty : LineFlags.None),
 			Text = ReplaceTabs(file.Data[lineNumber], ConfigManager.Config.Debug.Integration.TabSize),
 			ByteCode = byteCode ?? Array.Empty<byte>(),
-			OpSize = (byte)opSize
+			OpSize = (byte)opSize,
+            IsExpanded = file.ExpandedLines.Contains(lineNumber)
 		};
 	}
 

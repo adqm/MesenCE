@@ -37,6 +37,7 @@ namespace Mesen.Debugger.Integration
 		public bool IsAssembly { get; }
 		public string[] Data => InternalFile.Data;
 		public string FileData => string.Join(Environment.NewLine, InternalFile.Data);
+        public HashSet<int> ExpandedLines {get;} = new HashSet<int>();
 
 		public SourceFileInfo(string name, bool isAssembly, IFileDataProvider internalFile)
 		{

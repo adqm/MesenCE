@@ -59,11 +59,21 @@ namespace Mesen.Debugger.Disassembly
 		public override List<CodeColor> GetCodeColors(CodeLineData lineData, bool highlightCode, string addressFormat, Color? textColor, bool showMemoryValues)
 		{
 			if(_model.SelectedFile?.IsAssembly != false) {
-				return base.GetCodeColors(lineData, highlightCode, addressFormat, textColor, showMemoryValues);
+                List<CodeColor> parts = base.GetCodeColors(lineData, highlightCode, addressFormat, textColor, showMemoryValues);
+                return lineData.IsExpanded ? Lighten(parts) : parts;
 			} else {
 				return GetCHighlights(lineData, highlightCode, addressFormat, textColor, showMemoryValues);
 			}
 		}
+
+    private List<CodeColor> Lighten(List<CodeColor> parts) {
+        List<CodeColor> result = new List<CodeColor>();
+        foreach (CodeColor part in parts) {
+            Color color = Color.FromArgb(100, part.Color.R, part.Color.G, part.Color.B);
+            result.Add(new CodeColor(part.Text, color, part.Type, part.OriginalIndex));
+        }
+        return result;
+    }
 
 		private static Regex _space = new Regex("^[ \t]+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 		private static Regex _comment = new Regex("^//.*", RegexOptions.IgnoreCase | RegexOptions.Compiled);

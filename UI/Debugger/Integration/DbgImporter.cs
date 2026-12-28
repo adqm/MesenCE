@@ -371,6 +371,7 @@ namespace Mesen.Debugger.Integration
 			int? fileID = null;
 			int? lineNumber = null;
 			LineType type = LineType.Assembly;
+            bool isExpanded = false;
 			int[] spanIds = Array.Empty<int>();
 
 			DbgReader.ReadEntry(row, (ref ReadOnlySpan<char> name, ref ReadOnlySpan<char> data) => {
@@ -383,6 +384,8 @@ namespace Mesen.Debugger.Integration
 					lineNumber = Math.Max(0, Int32.Parse(data) - 1);
 				} else if(name.IsEqual("type")) {
 					type = (LineType)Int32.Parse(data);
+                } else if (name.IsEqual("expand")) {
+                    isExpanded = true;
 				} else if(name.IsEqual("span")) {
 					spanIds = DbgReader.ReadIntArray(data);
 				}
@@ -392,6 +395,9 @@ namespace Mesen.Debugger.Integration
 				LineInfo line = new LineInfo(id.Value, fileID.Value, lineNumber.Value, type, _files[fileID.Value].SourceFile, spanIds);
 				_usedFileIds.Add(line.FileID);
 				_lines.Add(line.ID, line);
+                if (isExpanded) {
+                    line.SourceFile.ExpandedLines.Add(line.LineNumber);
+                }
 				return true;
 			} else {
 				System.Diagnostics.Debug.Fail("Regex doesn't match line");
