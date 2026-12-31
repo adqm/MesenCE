@@ -29,7 +29,7 @@
 		<SelfContained>false</SelfContained>
 		<DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
 		<IsAotCompatible>true</IsAotCompatible>
-		
+
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<WarningsNotAsErrors>IL2026;IL2070;IL2075;IL2104;IL3050;IL3053</WarningsNotAsErrors>
 	</PropertyGroup>
@@ -123,6 +123,7 @@
     <PackageReference Include="Dock.Model.Mvvm" Version="12.1.0" />
     <PackageReference Include="Dotnet.Bundle" Version="*" />
     <PackageReference Include="ELFSharp" Version="2.17.3" />
+    <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
    </ItemGroup>
   <ItemGroup>
     <Compile Update="Controls\ButtonWithIcon.axaml.cs">
@@ -591,7 +592,7 @@
 	  <AvaloniaResource Include="Styles\AvaloniaEditStyles.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </AvaloniaResource>
-	  
+
 	  <AvaloniaResource Include="Styles\DockStyles.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </AvaloniaResource>
@@ -670,7 +671,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<DependencyFiles Include="$(ProjectDir)Dependencies/**/*" />
-		
+
 		<!-- Only include the core DLL into the zip file for "release" builds (when OptimizeUi is true) -->
 		<DependencyFiles Condition="'$(OptimizeUi)'=='true'" Include="$(OutDir)MesenCore.$(DllExtension)" />
 

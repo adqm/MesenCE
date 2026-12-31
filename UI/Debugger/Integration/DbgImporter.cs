@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Hashing;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -27,6 +28,7 @@ namespace Mesen.Debugger.Integration
 		private static Regex _asmPreviousLinesRegex = new Regex("^\\s*;(.*)", RegexOptions.Compiled);
 		private static Regex _cFirstLineRegex = new Regex("(.*)", RegexOptions.Compiled);
 		private static Regex _cPreviousLinesRegex = new Regex("^\\s*//(.*)", RegexOptions.Compiled);
+        private static Regex _CRCCheckRegex = new Regex("^seg\t.*size=0x([0-9A-F]+).*ooffs=([0-9]+),crc32=0x([0-9A-F]+)", RegexOptions.Compiled);
 
 		private Dictionary<int, SegmentInfo> _segments = new Dictionary<int, SegmentInfo>();
 		private Dictionary<int, FileInfo> _files = new Dictionary<int, FileInfo>();
@@ -972,6 +974,9 @@ namespace Mesen.Debugger.Integration
             if (firstRow.StartsWith("rgbdbg") && firstRow != "rgbdbg\tversion=1") {
                 return null;
             }
+            if (RgbdsListingCRCMismatch(path)) {
+                return null;
+            }
 
 			DbgImporter? importer = romFormat switch {
 				RomFormat.Sfc => new SnesDbgImporter(romFormat),
@@ -989,6 +994,32 @@ namespace Mesen.Debugger.Integration
 
 			return importer;
 		}
+
+        private static bool RgbdsListingCRCMismatch(string path) {
+            foreach (string row in File.ReadLines(path).Skip(1)) {
+                if (!row.StartsWith("seg")) {
+                    break;
+                }
+
+                Match match = _CRCCheckRegex.Match(row);
+                if (match.Success) {
+                    uint size = UInt32.Parse(match.Groups[1].Value, NumberStyles.HexNumber);
+                    uint start = UInt32.Parse(match.Groups[2].Value);
+                    uint crc = UInt32.Parse(match.Groups[3].Value, NumberStyles.HexNumber);
+
+                    uint end = start + size - 1;
+                    if (end >= DebugApi.GetMemorySize(MemoryType.GbPrgRom)) {
+                        return true;
+                    }
+
+                    byte[] bytes = DebugApi.GetMemoryValues(MemoryType.GbPrgRom, start, end);
+                    if (Crc32.HashToUInt32(bytes) != crc) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
 
 		private void Import(string path, bool importComments, bool showResult)
 		{
