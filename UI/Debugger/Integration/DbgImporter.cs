@@ -16,6 +16,7 @@ namespace Mesen.Debugger.Integration
 {
 	public abstract class DbgImporter : ISymbolProvider
 	{
+        private static Regex _segmentBankRegex = new Regex(",bank=([0-9]+)", RegexOptions.Compiled);
 		private static Regex _segmentRegex = new Regex("^seg\tid=([0-9]+),.*start=0x([0-9a-fA-F]+),.*size=0x([0-9A-Fa-f]+)", RegexOptions.Compiled);
 		private static Regex _segmentPrgRomRegex = new Regex("^seg\tid=([0-9]+),.*start=0x([0-9a-fA-F]+),.*size=0x([0-9A-Fa-f]+),.*ooffs=([0-9]+)", RegexOptions.Compiled);
 		private static Regex _fileRegex = new Regex("^file\tid=([0-9]+),.*name=\"([^\"]+)\"", RegexOptions.Compiled);
@@ -264,10 +265,38 @@ namespace Mesen.Debugger.Integration
 						}
 					}
 				}
+
+                if (_cpuType == CpuType.Gameboy) {
+                    return GetLocalLabel(word, scopeStart);
+                }
 			} catch { }
 
 			return null;
 		}
+
+        private SourceSymbol? GetLocalLabel(string word, int address) {
+            // e.g., .loop as shorthand for Label.loop
+            Dictionary<string, SymbolInfo> labels = new();
+            foreach (SymbolInfo symbol in _symbols.Values) {
+                if (symbol.Type == "lab") {
+                    labels[symbol.Name] = symbol;
+                }
+            }
+
+            // find the closest thing matching, e.g., *.loop
+            SourceSymbol? bestMatch = null;
+            int bestMatchAddress = -1;
+            foreach (SymbolInfo parent in labels.Values) {
+                if (labels.ContainsKey(parent.Name + "." + word)) {
+                    AddressInfo? info = GetSymbolAddressInfo(parent);
+                    if (info != null && info.Value.Type == _prgMemType && info.Value.Address <= address && info.Value.Address > bestMatchAddress) {
+                        bestMatch = labels[parent.Name + "." + word].SourceSymbol;
+                        bestMatchAddress = info.Value.Address;
+                    }
+                }
+            }
+            return bestMatch;
+        }
 
 		public AddressInfo? GetSymbolAddressInfo(SourceSymbol symbol)
 		{
@@ -290,7 +319,7 @@ namespace Mesen.Debugger.Integration
 				} else {
 					int labelAddress;
 					MemoryType? addressType;
-					GetRamLabelAddressAndType(symbol.Address.Value, out labelAddress, out addressType);
+					GetRamLabelAddressAndType(symbol.Address.Value, segment.Bank, out labelAddress, out addressType);
 					if(addressType.HasValue) {
 						return new AddressInfo() { Address = labelAddress, Type = addressType.Value };
 					} else {
@@ -328,7 +357,12 @@ namespace Mesen.Debugger.Integration
 					memType = MemoryType.SpcRam;
 				}
 
-				SegmentInfo segment = new SegmentInfo(id, start, size, isRam, fileOffset, memType);
+                int bank = 0;
+                match = _segmentBankRegex.Match(row);
+                if (match.Success) {
+                    bank = Int32.Parse(match.Groups[1].Value);
+                }
+				SegmentInfo segment = new SegmentInfo(id, start, size, isRam, fileOffset, memType, bank);
 				_segments.Add(segment.ID, segment);
 				return true;
 			} else if(row.StartsWith("seg")) {
@@ -561,11 +595,17 @@ namespace Mesen.Debugger.Integration
 			return 1;
 		}
 
-		private void GetRamLabelAddressAndType(int address, out int absoluteAddress, out MemoryType? memoryType)
+		private void GetRamLabelAddressAndType(int address, int bank, out int absoluteAddress, out MemoryType? memoryType)
 		{
 			if(address < 0) {
 
 			}
+            if (_cpuType == CpuType.Gameboy && address >= 0xa000 && address <= 0xbfff) {
+                absoluteAddress = bank * 0x2000 + address - 0xa000;
+                memoryType = MemoryType.GbCartRam;
+                return;
+            }
+
 			AddressInfo absAddress = DebugApi.GetAbsoluteAddress(new AddressInfo() { Address = address, Type = _cpuMemType });
 			absoluteAddress = absAddress.Address;
 			if(absoluteAddress >= 0) {
@@ -740,7 +780,7 @@ namespace Mesen.Debugger.Integration
 								address = span.Offset + segment.Start;
 								memoryType = segment.MemType.Value;
 							} else {
-								GetRamLabelAddressAndType(span.Offset + segment.Start, out address, out memoryType);
+								GetRamLabelAddressAndType(span.Offset + segment.Start, segment.Bank, out address, out memoryType);
 							}
 						} else {
 							address = GetPrgAddress(span);
@@ -1059,8 +1099,9 @@ namespace Mesen.Debugger.Integration
 			public int FileOffset { get; }
 			public bool IsRam { get; }
 			public MemoryType? MemType { get; }
+            public int Bank {get;}
 
-			public SegmentInfo(int id, int start, int size, bool isRam, int fileOffset, MemoryType? memType)
+			public SegmentInfo(int id, int start, int size, bool isRam, int fileOffset, MemoryType? memType, int bank)
 			{
 				ID = id;
 				Start = start;
@@ -1068,6 +1109,7 @@ namespace Mesen.Debugger.Integration
 				IsRam = isRam;
 				FileOffset = fileOffset;
 				MemType = memType;
+                Bank = bank;
 			}
 		}
 
