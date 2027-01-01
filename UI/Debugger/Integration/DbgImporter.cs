@@ -17,7 +17,7 @@ namespace Mesen.Debugger.Integration
 {
 	public abstract class DbgImporter : ISymbolProvider
 	{
-        private static Regex _segmentBankRegex = new Regex(",bank=([0-9]+)", RegexOptions.Compiled);
+		private static Regex _segmentBankRegex = new Regex(",bank=([0-9]+)", RegexOptions.Compiled);
 		private static Regex _segmentRegex = new Regex("^seg\tid=([0-9]+),.*start=0x([0-9a-fA-F]+),.*size=0x([0-9A-Fa-f]+)", RegexOptions.Compiled);
 		private static Regex _segmentPrgRomRegex = new Regex("^seg\tid=([0-9]+),.*start=0x([0-9a-fA-F]+),.*size=0x([0-9A-Fa-f]+),.*ooffs=([0-9]+)", RegexOptions.Compiled);
 		private static Regex _fileRegex = new Regex("^file\tid=([0-9]+),.*name=\"([^\"]+)\"", RegexOptions.Compiled);
@@ -28,7 +28,7 @@ namespace Mesen.Debugger.Integration
 		private static Regex _asmPreviousLinesRegex = new Regex("^\\s*;(.*)", RegexOptions.Compiled);
 		private static Regex _cFirstLineRegex = new Regex("(.*)", RegexOptions.Compiled);
 		private static Regex _cPreviousLinesRegex = new Regex("^\\s*//(.*)", RegexOptions.Compiled);
-        private static Regex _CRCCheckRegex = new Regex("^seg\t.*size=0x([0-9A-F]+).*ooffs=([0-9]+),crc32=0x([0-9A-F]+)", RegexOptions.Compiled);
+		private static Regex _CRCCheckRegex = new Regex("^seg\t.*size=0x([0-9A-F]+).*ooffs=([0-9]+),crc32=0x([0-9A-F]+)", RegexOptions.Compiled);
 
 		private Dictionary<int, SegmentInfo> _segments = new Dictionary<int, SegmentInfo>();
 		private Dictionary<int, FileInfo> _files = new Dictionary<int, FileInfo>();
@@ -268,37 +268,38 @@ namespace Mesen.Debugger.Integration
 					}
 				}
 
-                if (_cpuType == CpuType.Gameboy) {
-                    return GetLocalLabel(word, scopeStart);
-                }
+				if(_cpuType == CpuType.Gameboy) {
+					return GetLocalLabel(word, scopeStart);
+				}
 			} catch { }
 
 			return null;
 		}
 
-        private SourceSymbol? GetLocalLabel(string word, int address) {
-            // e.g., .loop as shorthand for Label.loop
-            Dictionary<string, SymbolInfo> labels = new();
-            foreach (SymbolInfo symbol in _symbols.Values) {
-                if (symbol.Type == "lab") {
-                    labels[symbol.Name] = symbol;
-                }
-            }
+		private SourceSymbol? GetLocalLabel(string word, int address)
+		{
+			// e.g., .loop as shorthand for Label.loop
+			Dictionary<string, SymbolInfo> labels = new();
+			foreach(SymbolInfo symbol in _symbols.Values) {
+				if(symbol.Type == "lab") {
+					labels[symbol.Name] = symbol;
+				}
+			}
 
-            // find the closest thing matching, e.g., *.loop
-            SourceSymbol? bestMatch = null;
-            int bestMatchAddress = -1;
-            foreach (SymbolInfo parent in labels.Values) {
-                if (labels.ContainsKey(parent.Name + "." + word)) {
-                    AddressInfo? info = GetSymbolAddressInfo(parent);
-                    if (info != null && info.Value.Type == _prgMemType && info.Value.Address <= address && info.Value.Address > bestMatchAddress) {
-                        bestMatch = labels[parent.Name + "." + word].SourceSymbol;
-                        bestMatchAddress = info.Value.Address;
-                    }
-                }
-            }
-            return bestMatch;
-        }
+			// find the closest thing matching, e.g., *.loop
+			SourceSymbol? bestMatch = null;
+			int bestMatchAddress = -1;
+			foreach(SymbolInfo parent in labels.Values) {
+				if(labels.ContainsKey(parent.Name + "." + word)) {
+					AddressInfo? info = GetSymbolAddressInfo(parent);
+					if(info != null && info.Value.Type == _prgMemType && info.Value.Address <= address && info.Value.Address > bestMatchAddress) {
+						bestMatch = labels[parent.Name + "." + word].SourceSymbol;
+						bestMatchAddress = info.Value.Address;
+					}
+				}
+			}
+			return bestMatch;
+		}
 
 		public AddressInfo? GetSymbolAddressInfo(SourceSymbol symbol)
 		{
@@ -359,11 +360,11 @@ namespace Mesen.Debugger.Integration
 					memType = MemoryType.SpcRam;
 				}
 
-                int bank = 0;
-                match = _segmentBankRegex.Match(row);
-                if (match.Success) {
-                    bank = Int32.Parse(match.Groups[1].Value);
-                }
+				int bank = 0;
+				match = _segmentBankRegex.Match(row);
+				if(match.Success) {
+					bank = Int32.Parse(match.Groups[1].Value);
+				}
 				SegmentInfo segment = new SegmentInfo(id, start, size, isRam, fileOffset, memType, bank);
 				_segments.Add(segment.ID, segment);
 				return true;
@@ -395,11 +396,12 @@ namespace Mesen.Debugger.Integration
 			return false;
 		}
 
-        private void LoadRawText(string row) {
-            FileInfo file = _files[_files.Count - 1];
-            file.Text.Add(row.Substring(5));
-            file.IsFileMissing = false;
-        }
+		private void LoadRawText(string row)
+		{
+			FileInfo file = _files[_files.Count - 1];
+			file.Text.Add(row.Substring(5));
+			file.IsFileMissing = false;
+		}
 
 		private bool LoadLines(string row)
 		{
@@ -407,7 +409,7 @@ namespace Mesen.Debugger.Integration
 			int? fileID = null;
 			int? lineNumber = null;
 			LineType type = LineType.Assembly;
-            bool isExpanded = false;
+			bool isExpanded = false;
 			int[] spanIds = Array.Empty<int>();
 
 			DbgReader.ReadEntry(row, (ref ReadOnlySpan<char> name, ref ReadOnlySpan<char> data) => {
@@ -420,8 +422,8 @@ namespace Mesen.Debugger.Integration
 					lineNumber = Math.Max(0, Int32.Parse(data) - 1);
 				} else if(name.IsEqual("type")) {
 					type = (LineType)Int32.Parse(data);
-                } else if (name.IsEqual("expand")) {
-                    isExpanded = true;
+				} else if(name.IsEqual("expand")) {
+					isExpanded = true;
 				} else if(name.IsEqual("span")) {
 					spanIds = DbgReader.ReadIntArray(data);
 				}
@@ -431,9 +433,9 @@ namespace Mesen.Debugger.Integration
 				LineInfo line = new LineInfo(id.Value, fileID.Value, lineNumber.Value, type, _files[fileID.Value].SourceFile, spanIds);
 				_usedFileIds.Add(line.FileID);
 				_lines.Add(line.ID, line);
-                if (isExpanded) {
-                    line.SourceFile.ExpandedLines.Add(line.LineNumber);
-                }
+				if(isExpanded) {
+					line.SourceFile.ExpandedLines.Add(line.LineNumber);
+				}
 				return true;
 			} else {
 				System.Diagnostics.Debug.Fail("Regex doesn't match line");
@@ -602,11 +604,11 @@ namespace Mesen.Debugger.Integration
 			if(address < 0) {
 
 			}
-            if (_cpuType == CpuType.Gameboy && address >= 0xa000 && address <= 0xbfff) {
-                absoluteAddress = bank * 0x2000 + address - 0xa000;
-                memoryType = MemoryType.GbCartRam;
-                return;
-            }
+			if(_cpuType == CpuType.Gameboy && address >= 0xa000 && address <= 0xbfff) {
+				absoluteAddress = bank * 0x2000 + address - 0xa000;
+				memoryType = MemoryType.GbCartRam;
+				return;
+			}
 
 			AddressInfo absAddress = DebugApi.GetAbsoluteAddress(new AddressInfo() { Address = address, Type = _cpuMemType });
 			absoluteAddress = absAddress.Address;
@@ -970,19 +972,19 @@ namespace Mesen.Debugger.Integration
 
 		public static DbgImporter? Import(RomFormat romFormat, string path, bool importComments, bool showResult)
 		{
-            string firstRow = File.ReadLines(path).FirstOrDefault("");
-            if (firstRow.StartsWith("rgbdbg") && firstRow != "rgbdbg\tversion=1") {
-                return null;
-            }
-            if (RgbdsListingCRCMismatch(path)) {
-                return null;
-            }
+			string firstRow = File.ReadLines(path).FirstOrDefault("");
+			if(firstRow.StartsWith("rgbdbg") && firstRow != "rgbdbg\tversion=1") {
+				return null;
+			}
+			if(RgbdsListingCRCMismatch(path)) {
+				return null;
+			}
 
 			DbgImporter? importer = romFormat switch {
 				RomFormat.Sfc => new SnesDbgImporter(romFormat),
 				RomFormat.iNes or RomFormat.Nsf or RomFormat.VsSystem or RomFormat.VsDualSystem or RomFormat.Fds => new NesDbgImporter(romFormat),
 				RomFormat.Pce or RomFormat.PceHes => new PceDbgImporter(romFormat),
-                RomFormat.Gb => new GbDbgImporter(romFormat),
+				RomFormat.Gb => new GbDbgImporter(romFormat),
 				_ => null
 			};
 
@@ -995,31 +997,32 @@ namespace Mesen.Debugger.Integration
 			return importer;
 		}
 
-        private static bool RgbdsListingCRCMismatch(string path) {
-            foreach (string row in File.ReadLines(path).Skip(1)) {
-                if (!row.StartsWith("seg")) {
-                    break;
-                }
+		private static bool RgbdsListingCRCMismatch(string path)
+		{
+			foreach(string row in File.ReadLines(path).Skip(1)) {
+				if(!row.StartsWith("seg")) {
+					break;
+				}
 
-                Match match = _CRCCheckRegex.Match(row);
-                if (match.Success) {
-                    uint size = UInt32.Parse(match.Groups[1].Value, NumberStyles.HexNumber);
-                    uint start = UInt32.Parse(match.Groups[2].Value);
-                    uint crc = UInt32.Parse(match.Groups[3].Value, NumberStyles.HexNumber);
+				Match match = _CRCCheckRegex.Match(row);
+				if(match.Success) {
+					uint size = UInt32.Parse(match.Groups[1].Value, NumberStyles.HexNumber);
+					uint start = UInt32.Parse(match.Groups[2].Value);
+					uint crc = UInt32.Parse(match.Groups[3].Value, NumberStyles.HexNumber);
 
-                    uint end = start + size - 1;
-                    if (end >= DebugApi.GetMemorySize(MemoryType.GbPrgRom)) {
-                        return true;
-                    }
+					uint end = start + size - 1;
+					if(end >= DebugApi.GetMemorySize(MemoryType.GbPrgRom)) {
+						return true;
+					}
 
-                    byte[] bytes = DebugApi.GetMemoryValues(MemoryType.GbPrgRom, start, end);
-                    if (Crc32.HashToUInt32(bytes) != crc) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
+					byte[] bytes = DebugApi.GetMemoryValues(MemoryType.GbPrgRom, start, end);
+					if(Crc32.HashToUInt32(bytes) != crc) {
+						return true;
+					}
+				}
+			}
+			return false;
+		}
 
 		private void Import(string path, bool importComments, bool showResult)
 		{
@@ -1037,7 +1040,7 @@ namespace Mesen.Debugger.Integration
 						case "csy": LoadCSymbols(row); break;
 						case "sco": LoadScopes(row); break;
 						case "fil": LoadFiles(row, basePath); break;
-                        case "tex": LoadRawText(row); break;
+						case "tex": LoadRawText(row); break;
 						case "seg": LoadSegments(row); break;
 					}
 				} catch {
@@ -1130,7 +1133,7 @@ namespace Mesen.Debugger.Integration
 			public int FileOffset { get; }
 			public bool IsRam { get; }
 			public MemoryType? MemType { get; }
-            public int Bank {get;}
+			public int Bank { get; }
 
 			public SegmentInfo(int id, int start, int size, bool isRam, int fileOffset, MemoryType? memType, int bank)
 			{
@@ -1140,7 +1143,7 @@ namespace Mesen.Debugger.Integration
 				IsRam = isRam;
 				FileOffset = fileOffset;
 				MemType = memType;
-                Bank = bank;
+				Bank = bank;
 			}
 		}
 
@@ -1150,7 +1153,7 @@ namespace Mesen.Debugger.Integration
 			public string Name { get; }
 			public bool IsAssembly { get; }
 			public bool IsFileMissing { get; set; }
-            public List<string> Text {get;} = new List<string>();
+			public List<string> Text { get; } = new List<string>();
 			public SourceFileInfo SourceFile { get; }
 
 			private string[]? _data = null;
@@ -1161,8 +1164,8 @@ namespace Mesen.Debugger.Integration
 				{
 					if(_data != null) {
 						return _data;
-                    } else if(Text.Count > 0) {
-                        _data = Text.ToArray();
+					} else if(Text.Count > 0) {
+						_data = Text.ToArray();
 					} else if(_sourceFile == null || !File.Exists(_sourceFile)) {
 						_data = Array.Empty<string>();
 					} else {

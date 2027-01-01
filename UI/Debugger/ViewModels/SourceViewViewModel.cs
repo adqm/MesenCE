@@ -158,7 +158,7 @@ public partial class SourceViewViewModel : DisposableViewModel, ISelectableModel
 			Text = ReplaceTabs(file.Data[lineNumber], ConfigManager.Config.Debug.Integration.TabSize),
 			ByteCode = byteCode ?? Array.Empty<byte>(),
 			OpSize = (byte)opSize,
-            IsExpanded = file.ExpandedLines.Contains(lineNumber)
+			IsExpanded = file.ExpandedLines.Contains(lineNumber)
 		};
 	}
 

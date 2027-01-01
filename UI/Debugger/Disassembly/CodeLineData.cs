@@ -50,7 +50,7 @@ namespace Mesen.Debugger
 		}
 
 		public string Comment = "";
-        public bool IsExpanded = false;
+		public bool IsExpanded = false;
 
 		public bool ShowEffectiveAddress = false;
 		public Int64 EffectiveAddress = -1;

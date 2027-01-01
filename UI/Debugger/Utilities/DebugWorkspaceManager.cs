@@ -70,12 +70,12 @@ namespace Mesen.Debugger.Utilities
 				}
 			}
 
-            if (SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadRgbdsListingFiles){
-                string? listingPath = GetMatchingFile(FileDialogHelper.RgbdsListingExt);
-                if (listingPath != null) {
-                    LoadRgbdsListingFile(listingPath, false);
-                }
-            }
+			if(SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadRgbdsListingFiles) {
+				string? listingPath = GetMatchingFile(FileDialogHelper.RgbdsListingExt);
+				if(listingPath != null) {
+					LoadRgbdsListingFile(listingPath, false);
+				}
+			}
 
 			if(SymbolProvider == null && ConfigManager.Config.Debug.Integration.AutoLoadSymFiles) {
 				string? symPath = GetMatchingFile(FileDialogHelper.SymFileExt);
@@ -138,12 +138,13 @@ namespace Mesen.Debugger.Utilities
 			}
 		}
 
-        public static void LoadRgbdsListingFile(string path, bool showResult) {
-            if (File.Exists(path) && Path.GetExtension(path.ToLower()) == "." + FileDialogHelper.RgbdsListingExt){
-                ResetLabels();
-                SymbolProvider = DbgImporter.Import(_romInfo.Format, path, ConfigManager.Config.Debug.Integration.ImportComments, showResult);
-            }
-        }
+		public static void LoadRgbdsListingFile(string path, bool showResult)
+		{
+			if(File.Exists(path) && Path.GetExtension(path.ToLower()) == "." + FileDialogHelper.RgbdsListingExt) {
+				ResetLabels();
+				SymbolProvider = DbgImporter.Import(_romInfo.Format, path, ConfigManager.Config.Debug.Integration.ImportComments, showResult);
+			}
+		}
 
 		public static void LoadElfFile(string path, bool showResult)
 		{
